@@ -1,8 +1,8 @@
-import { useState, useCallback } from "react";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from "react-native";
-import { Link, useFocusEffect } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Link, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, Image } from "react-native";
 
 type EventType = {
   id: string;
@@ -16,50 +16,52 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       async function loadEvents() {
-      const stored = await AsyncStorage.getItem("events");
-       setEvents(stored ? JSON.parse(stored) : []);
+        const stored = await AsyncStorage.getItem("events");
+        setEvents(stored ? JSON.parse(stored) : []);
       }
-
       loadEvents();
     }, [])
   );
-
-  // Remover evento
   async function removeEvent(id: string) {
-    const filtered = events.filter(event => event.id !== id);
+    const filtered = events.filter((event) => event.id !== id);
     setEvents(filtered);
     await AsyncStorage.setItem("events", JSON.stringify(filtered));
   }
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Events App</Text>
-
+      <Image
+        source={require("../../assets/images/logo-fpo.png")}
+        style={{
+          width: 120,
+          height: 120,
+          alignSelf: "center",
+          marginVertical: 20,
+        }}
+      />
       <Link href="/add-event" asChild>
-      <TouchableOpacity style={styles.button}>
-     <Text style={styles.buttonText}>Registrar Evento</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.button}>
+          <Text style={styles.buttonText}>Registrar Evento</Text>
+        </TouchableOpacity>
       </Link>
 
-  <FlatList
-    data={events}
-     keyExtractor={(item) => item.id}
-       renderItem={({ item }) => (
-        <View style={styles.eventItem}>
-       <Text style={styles.eventText}>
-        {item.name} - {item.date}
-       </Text>
-
-   <TouchableOpacity onPress={() => removeEvent(item.id)}>
-         <Ionicons name="trash-outline" size={22} color="#900" />
+ <FlatList
+      data={events}
+    keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.eventItem}>
+          <Text style={styles.eventText}>
+          {item.name} - {item.date}
+           </Text>
+          <TouchableOpacity onPress={() => removeEvent(item.id)}>
+          <Ionicons name="trash-outline" size={22} color="#900" />
          </TouchableOpacity>
-         </View>
- )}
+          </View>
+        )}
       />
- </View>
+    </View>
   );
 }
-
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#f2f2f2" },
   title: {
