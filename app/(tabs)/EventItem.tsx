@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { EventItem as EventType } from "./types";
+import { EventItem as EventType } from "../types";
 import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
@@ -11,7 +11,7 @@ export default function EventItem({ item, onDelete }: Props) {
   return (
     <View style={styles.item}>
       <Text style={styles.text}>
-        {item.name} - {item.date}
+    {item.name} - {item.date}
       </Text>
 
       <TouchableOpacity onPress={() => onDelete(item.id)}>

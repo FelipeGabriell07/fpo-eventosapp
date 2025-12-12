@@ -1,62 +1,72 @@
 import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import { EventItem } from "./types";
 
 export default function AddEvent() {
-const [name, setName] = useState("");
+  const [eventName, setEventName] = useState("");
 
-function handleRegister() {
-    if (!name.trim()) {
-      Alert.alert("Erro", "Digite o nome do evento.");
-      return;
- }
+ async function saveEvent() {
+    if (!eventName.trim()) return;
 
- router.back();
+    const stored = await AsyncStorage.getItem("events");
+    const events = stored ? JSON.parse(stored) : [];
+
+    const newEvent = {
+ id: Date.now().toString(),
+ name: eventName,
+     date: new Date().toLocaleDateString("pt-BR"),
+    };
+
+await AsyncStorage.setItem("events", JSON.stringify([...events, newEvent]));
+
+  router.back(); 
   }
- return (
+
+  return (
     <View style={styles.container}>
-  <Text style={styles.label}>Nome do evento</Text>
+      <Text style={styles.title}>Adicionar Evento</Text>
 
-<TextInput
-        style={styles.input}
-        placeholder="Digite aqui..."
-        value={name}
-        onChangeText={setName}
-    />
+  <TextInput
+    style={styles.input}
+   placeholder="Nome do evento"
+    value={eventName}
+  onChangeText={setEventName}
+      />
 
- <TouchableOpacity style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Salvar Evento</Text>
-   </TouchableOpacity>
+  <TouchableOpacity style={styles.button} onPress={saveEvent}>
+  <Text style={styles.buttonText}>Salvar Evento</Text>
+</TouchableOpacity>
     </View>
- );
+  );
 }
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: "#fff",
-  },
-  label: {
-    fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 10,
+  container: { flex: 1, padding: 20, justifyContent: "center" },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 20,
+    color: "#0b3d0b",
   },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
-    borderRadius: 8,
+    backgroundColor: "#fff",
     padding: 12,
-    marginBottom: 20,
+    borderRadius: 10,
+    marginBottom: 15,
   },
   button: {
     backgroundColor: "#0b3d0b",
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 10,
   },
   buttonText: {
     color: "#fff",
-    textAlign: "center",
     fontSize: 18,
+    textAlign: "center",
+    fontWeight: "600",
   },
 });
